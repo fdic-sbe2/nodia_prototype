@@ -1,0 +1,1522 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Life Roadmap</title>
+
+    <style>
+
+
+        nav button {
+            border: none;
+            background: transparent;
+
+            color: #555;
+
+            font-size: 15px;
+            font-family: inherit;
+
+            padding: 8px 4px;
+
+            cursor: pointer;
+
+            transition: color 0.2s ease;
+        }
+
+        nav button:hover {
+            color: #111;
+        }
+
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6f8;
+            color: #222;
+        }
+
+
+        /* =========================
+           ヘッダー
+        ========================= */
+
+        header {
+            height: 64px;
+            background: white;
+            border-bottom: 1px solid #ddd;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 32px;
+
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        nav {
+            display: flex;
+            gap: 24px;
+        }
+
+        nav a {
+            color: #555;
+            text-decoration: none;
+        }
+
+
+        /* =========================
+           共通
+        ========================= */
+
+        main {
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 0 24px;
+        }
+
+        .title {
+            margin-bottom: 40px;
+        }
+
+        .title h1 {
+            font-size: 38px;
+            margin-bottom: 8px;
+        }
+
+        .title p {
+            color: #777;
+            font-size: 16px;
+        }
+
+
+        /* =========================
+           Vision
+        ========================= */
+
+        .vision {
+            background: white;
+            border-radius: 18px;
+            padding: 32px;
+            margin-bottom: 45px;
+
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .vision-label {
+            color: #777;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .vision h2 {
+            margin: 10px 0;
+            font-size: 28px;
+        }
+
+        .vision p {
+            color: #555;
+            line-height: 1.8;
+        }
+
+
+        /* =========================
+           Life Domains
+        ========================= */
+
+        .section-title {
+            margin-bottom: 20px;
+        }
+
+        .section-title h2 {
+            margin-bottom: 5px;
+        }
+
+        .section-title p {
+            color: #777;
+        }
+
+        .domains {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+
+            margin-bottom: 50px;
+        }
+
+        .domain {
+            background: white;
+
+            border: 2px solid #ddd;
+            border-radius: 16px;
+
+            padding: 24px;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .domain:hover {
+            transform: translateY(-3px);
+            border-color: #222;
+        }
+
+        .domain-icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .domain h3 {
+            margin: 8px 0;
+        }
+
+        .domain p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+
+        /* =========================
+           ロードマップ
+        ========================= */
+
+        .roadmap-area {
+            background: white;
+
+            border-radius: 18px;
+
+            padding: 30px;
+
+            margin-bottom: 40px;
+
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+
+        .roadmap {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+
+            overflow-x: auto;
+
+            padding: 25px 5px;
+        }
+
+        .node {
+            min-width: 190px;
+
+            background: #fafafa;
+
+            border: 2px solid #ddd;
+
+            border-radius: 14px;
+
+            padding: 22px;
+
+            flex-shrink: 0;
+        }
+
+        .node.current {
+            border-color: #222;
+        }
+
+        .node-number {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .node h3 {
+            margin: 8px 0;
+        }
+
+        .node p {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .arrow {
+            font-size: 28px;
+            color: #aaa;
+
+            flex-shrink: 0;
+        }
+
+
+        /* =========================
+           学問
+        ========================= */
+
+        .add_subjects {
+
+            cursor:pointer;
+
+            display: flex;
+
+            justify-content: flex-end;
+
+            background: #f5f6f8;
+
+            border-radius: 12px;
+
+            padding: 10px 18px;
+
+        }
+
+        .study {
+            background: white;
+
+            border-radius: 18px;
+
+            padding: 30px;
+
+            margin-bottom: 40px;
+        }
+
+        
+
+        .subjects {
+            display: grid;
+
+            grid-template-columns: repeat(3, 1fr);
+
+            gap: 14px;
+        }
+
+        .subject {
+            border: 1px solid #ddd;
+
+            border-radius: 12px;
+
+            padding: 18px;
+
+            background: #fafafa;
+        }
+
+        .subject h3 {
+            margin: 0 0 8px;
+        }
+
+        .subject p {
+            margin: 0;
+
+            color: #666;
+
+            font-size: 14px;
+
+            line-height: 1.6;
+        }
+
+    /* 学ぶ分野 */
+        .learning-section {
+        background: white;
+        border-radius: 16px;
+        padding: 28px;
+        margin-bottom: 40px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+
+        /* =========================
+           問い
+        ========================= */
+
+        .question {
+            background: #222;
+
+            color: white;
+
+            border-radius: 18px;
+
+            padding: 30px;
+
+            margin-bottom: 40px;
+        }
+
+        .question-label {
+            font-size: 12px;
+
+            opacity: 0.65;
+
+            letter-spacing: 1px;
+        }
+
+        .question h2 {
+            margin: 10px 0;
+        }
+
+        .question p {
+            line-height: 1.8;
+
+            opacity: 0.9;
+        }
+
+
+        /* =========================
+           次の行動
+        ========================= */
+
+        .next {
+            background: white;
+
+            border-radius: 18px;
+
+            padding: 30px;
+
+            border-left: 5px solid #222;
+        }
+
+        .next-label {
+            font-size: 12px;
+
+            color: #777;
+
+            letter-spacing: 1px;
+        }
+
+        .next h2 {
+            margin: 8px 0;
+        }
+
+        .next p {
+            color: #666;
+
+            line-height: 1.6;
+        }
+
+
+        /* =========================
+           詳細画面
+        ========================= */
+
+        #detailPage {
+            display: none;
+        }
+
+        .detail-header {
+            margin-bottom: 30px;
+        }
+
+        .back-button {
+            border: none;
+
+            background: transparent;
+
+            color: #555;
+
+            font-size: 15px;
+
+            cursor: pointer;
+
+            padding: 0;
+
+            margin-bottom: 20px;
+        }
+
+        .back-button:hover {
+            color: #000;
+        }
+
+        .detail-card {
+            background: white;
+
+            border-radius: 18px;
+
+            padding: 35px;
+
+            margin-bottom: 25px;
+
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .detail-icon {
+            font-size: 45px;
+
+            margin-bottom: 10px;
+        }
+
+        .detail-card h1 {
+            margin: 0 0 12px;
+
+            font-size: 34px;
+        }
+
+        .detail-description {
+            color: #666;
+
+            line-height: 1.8;
+        }
+
+
+        /* =========================
+           メモ
+        ========================= */
+
+        .memo-section {
+            background: white;
+
+            border-radius: 18px;
+
+            padding: 30px;
+
+            margin-bottom: 25px;
+
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+
+        .memo-section h2 {
+            margin-top: 0;
+        }
+
+        textarea {
+            width: 100%;
+
+            min-height: 300px;
+
+            padding: 16px;
+
+            border: 1px solid #ddd;
+
+            border-radius: 10px;
+
+            resize: vertical;
+
+            font-size: 15px;
+
+            line-height: 1.8;
+
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            outline: none;
+
+            border-color: #222;
+        }
+
+        .save-button {
+            margin-top: 15px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            padding: 11px 20px;
+
+            background: #222;
+
+            color: white;
+
+            cursor: pointer;
+        }
+
+        .save-button:hover {
+            opacity: 0.85;
+        }
+
+        .save-message {
+            display: inline-block;
+
+            margin-left: 12px;
+
+            color: #777;
+
+            font-size: 14px;
+        }
+
+
+        /* =========================
+           スマホ対応
+        ========================= */
+
+        @media (max-width: 800px) {
+
+            .domains,
+            .subjects {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                padding: 0 18px;
+            }
+
+            nav {
+                gap: 10px;
+            }
+
+            main {
+                margin-top: 30px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<header>
+
+    <div class="logo">
+        ROADMAP
+    </div>
+
+    <nav>
+
+        <button onclick="showHome()">
+            ホーム
+        </button>
+
+        <button onclick="openRoadmap()">
+            ロードマップ
+        </button>
+
+        <button onclick="openSubjects()">
+            学問
+        </button>
+
+        <button onclick="openSettings()">
+            設定
+        </button>
+
+    </nav>
+
+</header>
+
+
+
+<!-- =====================================================
+     ホーム画面
+===================================================== -->
+
+<div id="homePage">
+
+<main>
+
+    <section class="title">
+
+        <h1>
+            My Life Roadmap
+        </h1>
+
+        <p>
+            人生の目的から、今日やることまでを一本につなぐ。
+        </p>
+
+    </section>
+
+
+
+    <section class="vision">
+
+        <div class="vision-label">
+            LIFE VISION
+        </div>
+
+        <h2>
+            学びを通して、人々の成長と夢に貢献する
+        </h2>
+
+        <p>
+            学問・研究・創作・事業を通して、
+            「学ぶこと」をより良いものにしていく。
+        </p>
+
+    </section>
+
+
+
+    <!-- Life Domains -->
+
+    <section>
+
+        <div class="section-title">
+
+            <h2>
+                Life Domains
+            </h2>
+
+            <p>
+                人生を構成する主要な領域
+            </p>
+
+        </div>
+
+
+
+        <div class="domains">
+
+
+            <!-- 大学 -->
+
+            <div
+                class="domain"
+                onclick="openDetail('university')"
+            >
+
+                <div class="domain-icon">
+                    🎓
+                </div>
+
+                <h3>
+                    大学・学問
+                </h3>
+
+                <p>
+                    金沢大学への進学。
+                    幅広い学問を学び、専門性を身につける。
+                </p>
+
+            </div>
+
+
+
+            <!-- 研究 -->
+
+            <div
+                class="domain"
+                onclick="openDetail('research')"
+            >
+
+                <div class="domain-icon">
+                    🧪
+                </div>
+
+                <h3>
+                    研究
+                </h3>
+
+                <p>
+                    学習・ゲーム・教育などについて研究し、
+                    知識を体系化する。
+                </p>
+
+            </div>
+
+
+
+            <!-- ゲーム -->
+
+            <div
+                class="domain"
+                onclick="openDetail('game')"
+            >
+
+                <div class="domain-icon">
+                    🎮
+                </div>
+
+                <h3>
+                    ゲーム制作
+                </h3>
+
+                <p>
+                    「問」を中心にしたアクション謎解き・
+                    哲学ゲームを制作する。
+                </p>
+
+            </div>
+
+
+
+            <!-- 遊芽 -->
+
+            <div
+                class="domain"
+                onclick="openDetail('yume')"
+            >
+
+                <div class="domain-icon">
+                    🌱
+                </div>
+
+                <h3>
+                    遊芽
+                </h3>
+
+                <p>
+                    学びを支援し、人々の成長と夢に貢献する
+                    サービスを作る。
+                </p>
+
+            </div>
+
+
+
+            <!-- アニメ -->
+
+            <div
+                class="domain"
+                onclick="openDetail('anime')"
+            >
+
+                <div class="domain-icon">
+                    🎬
+                </div>
+
+                <h3>
+                    アニメ・創作
+                </h3>
+
+                <p>
+                    物語や映像を通して、
+                    世界観や思想を表現する。
+                </p>
+
+            </div>
+
+
+
+            <!-- 起業 -->
+
+            <div
+                class="domain"
+                onclick="openDetail('business')"
+            >
+
+                <div class="domain-icon">
+                    🏢
+                </div>
+
+                <h3>
+                    起業
+                </h3>
+
+                <p>
+                    研究・創作・遊芽を事業へ発展させ、
+                    教育に関わる会社を作る。
+                </p>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+
+    <!-- 大学ロードマップ -->
+
+    <section class="roadmap-area" onclick="openRoadmap()">
+
+        <div class="section-title">
+
+            <h2>
+                🎓 University Roadmap
+            </h2>
+
+            <p>
+                現在の最重要目標
+            </p>
+
+        </div>
+
+
+    
+        <div class="roadmap">
+            
+                        
+
+                <div class="node current">
+
+                    <div class="node-number">
+                        STEP 01
+                    </div>
+
+                    <h3>
+                        基礎固め
+                    </h3>
+
+                    <p>
+                        現在地
+                    </p>
+
+        </div>
+          
+            <div class="arrow">
+                →
+            </div>
+
+
+            <div class="node">
+
+                <div class="node-number">
+                    STEP 02
+                </div>
+
+                <h3>
+                    英語基礎
+                </h3>
+
+                <p>
+                    五文型・文法・語彙
+                </p>
+
+            </div>
+
+
+            <div class="arrow">
+                →
+            </div>
+
+
+            <div class="node">
+
+                <div class="node-number">
+                    STEP 03
+                </div>
+
+                <h3>
+                    数学完成
+                </h3>
+
+                <p>
+                    基礎理解・典型問題
+                </p>
+
+            </div>
+
+
+            <div class="arrow">
+                →
+            </div>
+
+
+            <div class="node">
+
+                <div class="node-number">
+                    STEP 04
+                </div>
+
+                <h3>
+                    理科完成
+                </h3>
+
+                <p>
+                    物理・生物などを体系化
+                </p>
+
+            </div>
+
+
+            <div class="arrow">
+                →
+            </div>
+
+
+            <div class="node">
+
+                <div class="node-number">
+                    STEP 05
+                </div>
+
+                <h3>
+                    過去問・模試
+                </h3>
+
+                <p>
+                    実戦力を身につける
+                </p>
+
+            </div>
+
+
+            <div class="arrow">
+                →
+            </div>
+
+
+            <div class="node">
+
+                <div class="node-number">
+                    GOAL
+                </div>
+
+                <h3>
+                    金沢大学合格
+                </h3>
+
+                <p>
+                    次のステージへ
+                </p>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+<section class="learning-section">
+
+        <h2>
+            📚 学ぶ分野
+        </h2>
+
+        <p>
+            今学んでいること、これから学びたいこと。
+            
+        </p>
+        
+        <section class="add_subjects" id = "addSubject">
+            
+            {% for subject in subjects %}
+
+            <div class="add_subject">
+
+                <h3>
+                    ＋ 学ぶ分野を追加
+                </h3>
+
+            </div>
+
+            {% endfor %}
+
+        </section>
+
+    </section>
+
+
+
+
+    <!-- 学問 -->
+
+    <section class="study">
+
+        <div class="section-title">
+
+            <h2>
+                🧠 学問
+            </h2>
+
+            <p>
+                各教科を「何が分かれば習得したと言えるか？」から逆算する。
+            </p>
+
+        </div>
+
+
+        <div class="subjects" id = "subjects">
+
+
+            <div class="subject">
+
+                <h3>
+                    数学
+                </h3>
+
+                <p>
+                    数量・図形・関係を論理的に捉え、
+                    問題を解決できるようになる。
+                </p>
+
+            </div>
+
+
+            <div class="subject">
+
+                <h3>
+                    英語
+                </h3>
+
+                <p>
+                    語彙・文法・構造を理解し、
+                    読む・書く・聞く・話すに使えるようになる。
+                </p>
+
+            </div>
+
+
+            <div class="subject">
+
+                <h3>
+                    国語
+                </h3>
+
+                <p>
+                    言葉や文章の構造・意味を捉え、
+                    自分の考えを表現できるようになる。
+                </p>
+
+            </div>
+
+
+            <div class="subject">
+
+                <h3>
+                    物理
+                </h3>
+
+                <p>
+                    自然現象を物理量と法則によって
+                    説明・予測できるようになる。
+                </p>
+
+            </div>
+
+
+            <div class="subject">
+
+                <h3>
+                    生物
+                </h3>
+
+                <p>
+                    生物の構造・働き・生命現象を理解し、
+                    相互関係を説明できるようになる。
+                </p>
+
+            </div>
+
+
+            <div class="subject">
+
+                <h3>
+                    公民・地理
+                </h3>
+
+                <p>
+                    社会や地球上の現象を理解し、
+                    その背景や関係を考察できるようになる。
+                </p>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+    
+    <!-- 根本の問い -->
+
+    <section class="question">
+
+        <div class="question-label">
+            FUNDAMENTAL QUESTION
+        </div>
+
+        <h2>
+            学問を習得するとは？
+        </h2>
+
+        <p>
+            知識を覚えるだけではなく、
+            その学問の見方・考え方を身につけ、
+            それを用いて説明・判断・予測・問題解決できるようになること。
+        </p>
+
+    </section>
+
+
+
+    <!-- 次の行動 -->
+
+    <section class="next">
+
+        <div class="next-label">
+            NEXT ACTION
+        </div>
+
+        <h2>
+            物理：「運動の表し方」を深める
+        </h2>
+
+        <p>
+            位置・変位・速さ・速度などの意味を問いに分解し、
+            物理を説明・予測するための基礎を固める。
+        </p>
+
+    </section>
+
+
+</main>
+
+</div>
+
+
+
+<!-- =====================================================
+     詳細ページ
+===================================================== -->
+
+<div id="detailPage">
+
+<main>
+
+
+    <div class="detail-header">
+
+        <button
+            class="back-button"
+            onclick="showHome()"
+        >
+            ← ロードマップに戻る
+        </button>
+
+    </div>
+
+
+
+    <section class="detail-card">
+
+        <div
+            class="detail-icon"
+            id="detailIcon"
+        >
+            🎓
+        </div>
+
+        <h1 id="detailTitle">
+            大学・学問
+        </h1>
+
+        <p
+            class="detail-description"
+            id="detailDescription"
+        >
+            金沢大学への進学。
+        </p>
+
+    </section>
+
+
+
+
+    <section class="memo-section">
+
+        <h2>
+            📝 メモ
+        </h2>
+
+        <p>
+            この領域について考えていることを自由に書こう。
+        </p>
+
+
+        <textarea
+            id="memoText"
+            placeholder="ここにメモを書く……"
+        ></textarea>
+
+
+        <button
+            class="save-button"
+            onclick="saveMemo()"
+        >
+            保存
+        </button>
+
+
+        <span
+            id="saveMessage"
+            class="save-message"
+        ></span>
+
+
+    </section>
+
+
+</main>
+
+</div>
+
+
+
+<script>
+
+
+/* =====================================================
+   データ
+===================================================== */
+
+
+const domains = {
+
+    university: {
+
+        icon: "🎓",
+
+        title: "大学・学問",
+
+        description:
+            "金沢大学への進学。幅広い学問を学び、専門性を身につける。"
+
+    },
+
+
+    research: {
+
+        icon: "🧪",
+
+        title: "研究",
+
+        description:
+            "学習・ゲーム・教育などについて研究し、知識を体系化する。"
+
+    },
+
+
+    game: {
+
+        icon: "🎮",
+
+        title: "ゲーム制作",
+
+        description:
+            "「問」を中心にしたアクション謎解き・哲学ゲームを制作する。"
+
+    },
+
+
+    yume: {
+
+        icon: "🌱",
+
+        title: "遊芽",
+
+        description:
+            "学びを支援し、人々の成長と夢に貢献するサービスを作る。"
+
+    },
+
+
+    anime: {
+
+        icon: "🎬",
+
+        title: "アニメ・創作",
+
+        description:
+            "物語や映像を通して、世界観や思想を表現する。"
+
+    },
+
+
+    business: {
+
+        icon: "🏢",
+
+        title: "起業",
+
+        description:
+            "研究・創作・遊芽を事業へ発展させ、教育に関わる会社を作る。"
+
+    }
+
+};
+
+
+
+/* 現在開いているページ */
+
+let currentDomain = null;
+
+
+
+/* =====================================================
+   詳細ページを開く
+===================================================== */
+
+
+function openDetail(type) {
+
+    const domain = domains[type];
+
+    currentDomain = type;
+
+
+    /* ホームを隠す */
+
+    document.getElementById("homePage").style.display = "none";
+
+
+    /* 詳細ページを表示 */
+
+    document.getElementById("detailPage").style.display = "block";
+
+
+    /* 内容を変更 */
+
+    document.getElementById("detailIcon").textContent =
+        domain.icon;
+
+
+    document.getElementById("detailTitle").textContent =
+        domain.title;
+
+
+    document.getElementById("detailDescription").textContent =
+        domain.description;
+
+
+    /* 保存されているメモを読み込む */
+
+    document.getElementById("memoText").value =
+        localStorage.getItem("memo_" + type) || "";
+
+
+    document.getElementById("saveMessage").textContent = "";
+
+
+    /* ページ上部へ */
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+
+
+/* =====================================================
+   メモ保存
+===================================================== */
+
+
+function saveMemo() {
+
+    if (!currentDomain) {
+        return;
+    }
+
+
+    const text =
+        document.getElementById("memoText").value;
+
+
+    localStorage.setItem(
+        "memo_" + currentDomain,
+        text
+    );
+
+
+    document.getElementById("saveMessage").textContent =
+        "保存しました。";
+
+
+    setTimeout(function() {
+
+        document.getElementById("saveMessage").textContent =
+            "";
+
+    }, 2000);
+
+}
+
+
+
+/* =====================================================
+   ホームへ戻る
+===================================================== */
+
+function getCookie(name) {
+
+    let cookieValue = null;
+
+    if (document.cookie && document.cookie !== "") {
+
+        const cookies = document.cookie.split(";");
+
+        for (let i = 0; i < cookies.length; i++) {
+
+            const cookie = cookies[i].trim();
+
+            if (cookie.substring(0, name.length + 1) === (name + "=")) {
+
+                cookieValue =
+                    decodeURIComponent(
+                        cookie.substring(name.length + 1)
+                    );
+
+                break;
+            }
+        }
+    }
+
+    return cookieValue;
+}
+
+
+document.getElementById("addSubject").addEventListener("click", function() {
+
+    const name = prompt("学ぶ分野を入力してください");
+
+    if (!name) {
+        return;
+    }
+
+
+fetch("/add-subject/", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        
+    },
+    body: `name=${encodeURIComponent(name)}`
+});
+
+    const subject = document.createElement("div");
+
+    subject.className = "subject";
+
+    subject.innerHTML = `
+        <h3>${name}</h3>
+    `;
+
+    document.getElementById("subjects").appendChild(subject);
+
+});
+
+function showHome() {
+
+    document.getElementById("detailPage").style.display =
+        "none";
+
+
+    document.getElementById("homePage").style.display =
+        "block";
+
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+function openRoadmap() {
+
+    window.location.href = "/roadmap/";
+
+}
+
+function openRoadmap() {
+    window.location.href = "/roadmap/";
+}
+
+</script>
+
+
+</body>
+</html>
+

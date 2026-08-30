@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>ノードツリー</title>
+
+    <style>
+
+        /* =========================
+         * ページ全体の基本設定
+         * ========================= */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f6f8;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+
+        /* =========================
+         * ヘッダー
+         * ========================= */
+
+        .header {
+            height: 64px;
+            background: white;
+            border-bottom: 1px solid #ddd;
+
+            display: flex;
+            align-items: center;
+
+            padding: 0 24px;
+        }
+
+        .back {
+            border: none;
+            background: none;
+
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+
+        /* =========================
+         * ノードを置く空間
+         * ========================= */
+
+        .canvas {
+            position: relative;
+
+            width: 100%;
+            height: calc(100vh - 64px);
+
+            background-color: white;
+
+            overflow: hidden;
+        }
+
+
+        #connections {
+            position: absolute;
+            top: 0;
+            left: 0;
+
+            width: 100%;
+            height: 100%;
+
+            z-index: 20;
+
+            pointer-events: none;
+        }       
+
+
+        /* =========================
+         * ノード
+         * ========================= */
+
+        .node {
+            position: absolute;
+
+        left: 100px;
+        top: 100px;
+
+        min-width: 160px;
+        padding: 20px;
+
+        background: white;
+
+        border: 2px solid #222;
+        border-radius: 14px;
+
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+
+        cursor: grab;
+
+        user-select: none;
+    }
+
+        .resize-handle {
+            position: absolute;
+
+            right: 4px;
+            bottom: 4px;
+
+        width: 14px;
+        height: 14px;
+
+        cursor: nwse-resize;
+
+        background: #222;   
+
+        border-radius: 3px;
+        }
+
+        /* =========================
+         * SVGの線
+         * =========================
+         *
+         * SVGをcanvasいっぱいに広げる。
+         * pointer-events: none にすることで、
+         * 線がマウス操作の邪魔をしない。
+         */
+
+        #connections {
+            position: absolute;
+
+            left: 0;
+            top: 0;
+
+            width: 100%;
+            height: 100%;
+
+            pointer-events: none;
+        }
+
+
+        /* =========================
+         * ノード追加ボタン
+         * ========================= */
+
+        .add-node {
+            position: fixed;
+
+            right: 24px;
+            bottom: 24px;
+
+            border: none;
+            border-radius: 12px;
+
+            padding: 14px 20px;
+
+            background: #222;
+            color: white;
+
+            cursor: pointer;
+
+            font-size: 15px;
+        }
+
+
+        /* =========================
+         * ノードの接続ポイント
+         * ========================= */
+
+
+        .connection-point {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid black;
+            z-index: 10;
+        }
+
+.connection-point {
+    position: absolute;
+
+    width: 10px;
+    height: 10px;
+
+    border-radius: 50%;
+
+    background: white;
+    border: 2px solid black;
+
+    z-index: 10;
+
+    /*
+     * 初期位置
+     * ノードの右辺中央
+     */
+
+    right: -7px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    cursor: crosshair;
+}
+
+    </style>
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+     * ヘッダー
+     * ========================= -->
+
+    <header class="header">
+
+        <button
+            class="back"
+            onclick="location.href='{% url 'roadmap' %}'"
+        >
+            ← 戻る
+        </button>
+
+    </header>
+
+
+    <!-- =========================
+     * ノードを配置する空間
+     * ========================= -->
+
+    <main class="canvas" id="canvas">
+
+
+        <!--
+         * SVG
+         *
+         * ノード同士をつなぐ「線」を
+         * ここに描く。
+         -->
+
+    <svg
+        id="connections"
+        width="100%"
+        height="100%"
+    >
+
+        <!-- 矢印の形を定義する場所 -->
+        <defs>
+
+            <marker
+                id="arrow"
+                markerWidth="10"
+                markerHeight="10"
+                refX="9"
+                refY="3"
+                orient="auto"
+                markerUnits="strokeWidth"
+            >
+
+                <!-- 実際の矢印の三角形 -->
+                <path
+                    d="M0,0 L0,6 L9,3 z"
+                    fill="black"
+                />
+
+            </marker>
+
+        </defs>
+
+    </svg>
+
+
+        <!-- =========================
+        * Djangoからノードを生成
+        * ========================= -->
+
+{% for node in nodes %}
+
+    <div
+        class="node"
+        data-id="{{ node.id }}"
+        style="
+            left: {{ node.x }}px;
+            top: {{ node.y }}px;
+        "
+    >
+
+        <div class="connection-point"></div>
+
+        <div class="node-content">
+            {{ node.name }}
+        </div>
+
+        <div class="resize-handle"></div>
+
+    </div>
+
+{% endfor %}
+
+    </main>
+
+
+    <!-- =========================
+     * ノード追加ボタン
+     * ========================= -->
+
+    <button
+        class="add-node"
+        onclick="addNode()"
+    >
+        ＋ ノードを追加
+    </button>
+
+
+<script>
+
+
+/*
+ * ==================================================
+ * 基本
+ * ==================================================
+ *
+ * JavaScriptからHTMLの部品を取得する。
+ *
+ * canvas → ノードを置く空間
+ * svg    → 線を描く場所
+ * nodes  → 画面上の全ノード
+ */
+
+const canvas =
+    document.getElementById("canvas");
+
+const svg =
+    document.getElementById("connections");
+
+const nodes =
+    document.querySelectorAll(".node");
+
+
+
+/*
+ * ==================================================
+ * Djangoから保存済みの接続を受け取る
+ * ==================================================
+ *
+ * DjangoがHTMLを作るときに、
+ *
+ * 「AとBがつながっている」
+ *
+ * というDBの情報をJavaScriptへ渡す。
+ */
+
+const savedConnections = [
+
+    {% for connection in connections %}
+
+        {
+            from: "{{ connection.from_node.id }}",
+            to: "{{ connection.to_node.id }}"
+        },
+
+    {% endfor %}
+
+];
+
+
+
+/*
+ * ==================================================
+ * 現在画面に表示している線
+ * ==================================================
+ *
+ * JavaScript上で、
+ *
+ * 「この線はこのノードとこのノードを
+ * つないでいる」
+ *
+ * という情報を記録しておく。
+ */
+
+const connections = [];
+
+
+
+/*
+ * ==================================================
+ * ノードを動かす
+ * ==================================================
+ *
+ * ノードをドラッグしたとき、
+ * ノードの位置を変更する。
+ */
+
+nodes.forEach(node => {
+
+    let isDragging = false;
+
+    let offsetX = 0;
+    let offsetY = 0;
+
+
+    /*
+     * ノードを掴んだ
+     */
+
+    node.addEventListener(
+        "mousedown",
+        function(event) {
+
+
+            /*
+             * 接続ポイントを掴んだ場合は
+             * ノード移動をしない。
+             *
+             * 接続ポイントは
+             * 「線を引くため」に使う。
+             */
+
+            if (
+                event.target.classList.contains(
+                    "connection-point"
+                )
+            ) {
+                return;
+            }
+
+
+            isDragging = true;
+
+
+            const rect =
+                node.getBoundingClientRect();
+
+
+            /*
+             * マウスがノードの
+             * どこを掴んだかを記録する。
+             */
+
+            offsetX =
+                event.clientX - rect.left;
+
+            offsetY =
+                event.clientY - rect.top;
+
+        }
+    );
+
+
+    /*
+     * ノードを動かしている
+     */
+
+    document.addEventListener(
+        "mousemove",
+        function(event) {
+
+            if (!isDragging) {
+                return;
+            }
+
+
+            const canvasRect =
+                canvas.getBoundingClientRect();
+
+
+            /*
+             * マウスの位置から
+             * canvas上のノード位置を計算する。
+             */
+
+            node.style.left =
+                (
+                    event.clientX
+                    - canvasRect.left
+                    - offsetX
+                ) + "px";
+
+
+            node.style.top =
+                (
+                    event.clientY
+                    - canvasRect.top
+                    - offsetY
+                ) + "px";
+
+
+            /*
+             * ノードが動いたので、
+             * 接続している線も動かす。
+             */
+
+            updateLines();
+
+        }
+    );
+
+
+    /*
+     * ノードを離した
+     */
+
+    document.addEventListener(
+        "mouseup",
+        function() {
+
+            if (!isDragging) {
+                return;
+            }
+
+
+            isDragging = false;
+
+
+            /*
+             * 現在のノード位置を取得
+             */
+
+            const x =
+                parseFloat(node.style.left);
+
+            const y =
+                parseFloat(node.style.top);
+
+            const id =
+                node.dataset.id;
+
+
+            /*
+             * Djangoへ位置を送る。
+             *
+             * Django側では、
+             * 受け取った位置をDBへ保存する。
+             */
+
+            fetch("/update_node/", {
+
+                method: "POST",
+
+                headers: {
+
+                    "Content-Type":
+                        "application/x-www-form-urlencoded",
+
+                    "X-CSRFToken":
+                        "{{ csrf_token }}"
+
+                },
+
+                body:
+                    "id=" + encodeURIComponent(id) +
+                    "&x=" + encodeURIComponent(x) +
+                    "&y=" + encodeURIComponent(y)
+
+            });
+
+        }
+    );
+
+});
+
+
+
+let connecting = false;
+
+let movingPoint = false;
+
+let startNode = null;
+
+let activePoint = null;
+
+let temporaryLine = null;
+
+
+
+/*
+ * ==================================================
+ * 接続を完全に終了
+ * ==================================================
+ */
+
+function finishConnection() {
+
+    if (temporaryLine) {
+
+        temporaryLine.remove();
+
+    }
+
+
+    connecting = false;
+
+    startNode = null;
+
+    temporaryLine = null;
+
+}
+
+
+
+/*
+ * ==================================================
+ * 接続点をノードの辺に沿って移動
+ * ==================================================
+ */
+
+function moveConnectionPoint(
+    point,
+    event
+) {
+
+    const node =
+        point.closest(".node");
+
+    if (!node) {
+        return;
+    }
+
+
+    const rect =
+        node.getBoundingClientRect();
+
+
+    /*
+     * マウス位置を
+     * ノード内部の座標に変換
+     */
+
+    let x =
+        event.clientX - rect.left;
+
+    let y =
+        event.clientY - rect.top;
+
+
+    /*
+     * ノードの4辺のうち、
+     * マウスに一番近い辺を探す
+     */
+
+    const distanceTop = Math.abs(y);
+
+    const distanceRight =
+        Math.abs(rect.width - x);
+
+    const distanceBottom =
+        Math.abs(rect.height - y);
+
+    const distanceLeft =
+        Math.abs(x);
+
+
+    const minimum =
+        Math.min(
+            distanceTop,
+            distanceRight,
+            distanceBottom,
+            distanceLeft
+        );
+
+
+    /*
+     * 上辺
+     */
+
+    if (minimum === distanceTop) {
+
+        x =
+            Math.max(
+                0,
+                Math.min(
+                    rect.width,
+                    x
+                )
+            );
+
+        point.style.left =
+            x + "px";
+
+        point.style.top =
+            "0px";
+
+        point.style.right =
+            "auto";
+
+        point.style.bottom =
+            "auto";
+
+        point.style.transform =
+            "translate(-50%, -50%)";
+
+    }
+
+
+    /*
+     * 右辺
+     */
+
+    else if (
+        minimum === distanceRight
+    ) {
+
+        y =
+            Math.max(
+                0,
+                Math.min(
+                    rect.height,
+                    y
+                )
+            );
+
+        point.style.left =
+            "auto";
+
+        point.style.top =
+            y + "px";
+
+        point.style.right =
+            "0px";
+
+        point.style.bottom =
+            "auto";
+
+        point.style.transform =
+            "translate(50%, -50%)";
+
+    }
+
+
+    /*
+     * 下辺
+     */
+
+    else if (
+        minimum === distanceBottom
+    ) {
+
+        x =
+            Math.max(
+                0,
+                Math.min(
+                    rect.width,
+                    x
+                )
+            );
+
+        point.style.left =
+            x + "px";
+
+        point.style.top =
+            "auto";
+
+        point.style.right =
+            "auto";
+
+        point.style.bottom =
+            "0px";
+
+        point.style.transform =
+            "translate(-50%, 50%)";
+
+    }
+
+
+    /*
+     * 左辺
+     */
+
+    else {
+
+        y =
+            Math.max(
+                0,
+                Math.min(
+                    rect.height,
+                    y
+                )
+            );
+
+        point.style.left =
+            "0px";
+
+        point.style.top =
+            y + "px";
+
+        point.style.right =
+            "auto";
+
+        point.style.bottom =
+            "auto";
+
+        point.style.transform =
+            "translate(-50%, -50%)";
+
+    }
+
+}
+
+
+
+/*
+ * ==================================================
+ * 接続点を掴む
+ * ==================================================
+ */
+
+document.addEventListener(
+    "mousedown",
+    function(event) {
+
+        /*
+         * 左クリック以外は無視
+         */
+
+        if (
+            event.button !== 0
+        ) {
+            return;
+        }
+
+
+        /*
+         * 接続ポイントか確認
+         */
+
+        const point =
+            event.target.closest(
+                ".connection-point"
+            );
+
+
+        if (!point) {
+            return;
+        }
+
+
+        const node =
+            point.closest(".node");
+
+
+        if (!node) {
+            return;
+        }
+
+
+        /*
+         * Ctrlあり
+         *
+         * → 接続点を移動
+         */
+
+        if (event.ctrlKey) {
+
+            movingPoint = true;
+
+            activePoint = point;
+
+            event.preventDefault();
+
+            return;
+        }
+
+
+        /*
+         * Ctrlなし
+         *
+         * → 線を引く
+         */
+
+        connecting = true;
+
+        startNode = node;
+
+
+        /*
+         * 点線を作る
+         */
+
+        temporaryLine =
+            document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "line"
+            );
+
+
+        temporaryLine.setAttribute(
+            "stroke",
+            "black"
+        );
+
+        temporaryLine.setAttribute(
+            "stroke-width",
+            "2"
+        );
+
+        temporaryLine.setAttribute(
+            "stroke-dasharray",
+            "6 4"
+        );
+
+
+        svg.appendChild(
+            temporaryLine
+        );
+
+
+        updateTemporaryLine(
+            event.clientX,
+            event.clientY
+        );
+
+
+        event.preventDefault();
+
+    }
+);
+
+
+
+/*
+ * ==================================================
+ * マウス移動
+ * ==================================================
+ */
+
+document.addEventListener(
+    "mousemove",
+    function(event) {
+
+        /*
+         * 接続点を移動中
+         */
+
+        if (
+            movingPoint &&
+            activePoint
+        ) {
+
+            moveConnectionPoint(
+                activePoint,
+                event
+            );
+
+            updateLines();
+
+            return;
+    }
+
+
+        /*
+         * 線を引いている
+         */
+
+        if (connecting) {
+
+            updateTemporaryLine(
+                event.clientX,
+                event.clientY
+            );
+
+        }
+
+    }
+);
+
+
+
+/*
+ * ==================================================
+ * マウスを離した
+ * ==================================================
+ */
+
+document.addEventListener(
+    "mouseup",
+    function(event) {
+
+        /*
+         * 接続点移動を終了
+         */
+
+        if (movingPoint) {
+
+            movingPoint = false;
+
+            activePoint = null;
+
+            return;
+        }
+
+
+        /*
+         * 接続中でなければ終了
+         */
+
+        if (!connecting) {
+            return;
+        }
+
+
+        /*
+         * 離した場所のノード
+         */
+
+        const targetNode =
+            event.target.closest(".node");
+
+
+        /*
+         * 別ノードなら接続
+         */
+
+        if (
+            targetNode &&
+            targetNode !== startNode
+        ) {
+
+            createConnection(
+                startNode,
+                targetNode
+            );
+
+        }
+
+
+        /*
+         * 接続終了
+         */
+
+        finishConnection();
+
+    }
+);
+
+
+
+/*
+ * ==================================================
+ * ウィンドウからマウスが外れた
+ * ==================================================
+ */
+
+window.addEventListener(
+    "blur",
+    function() {
+
+        movingPoint = false;
+
+        activePoint = null;
+
+        finishConnection();
+
+    }
+);
+
+
+
+/*
+ * ==================================================
+ * ウィンドウの外で
+ * マウスを離した場合
+ * ==================================================
+ */
+
+window.addEventListener(
+    "blur",
+    function() {
+
+        if (!connecting) {
+            return;
+        }
+
+
+        finishConnection();
+
+    }
+);
+
+
+    
+
+
+/*
+ * ==================================================
+ * 仮線を動かす
+ * ==================================================
+ *
+ * 接続中に表示される
+ * 「マウスについてくる線」の位置を計算する。
+ */
+
+function updateTemporaryLine(
+    mouseX,
+    mouseY
+) {
+
+    if (
+        !temporaryLine ||
+        !startNode
+    ) {
+        return;
+    }
+
+
+    const point =
+        startNode.querySelector(
+            ".connection-point"
+        );
+
+
+    if (!point) {
+        return;
+    }
+
+
+    const pointRect =
+        point.getBoundingClientRect();
+
+    const canvasRect =
+        canvas.getBoundingClientRect();
+
+
+    /*
+     * 線の始点
+     *
+     * 接続点●の中心から開始する
+     */
+
+    const x1 =
+        pointRect.left
+        + pointRect.width / 2
+        - canvasRect.left;
+
+    const y1 =
+        pointRect.top
+        + pointRect.height / 2
+        - canvasRect.top;
+
+
+    /*
+     * 線の終点
+     *
+     * 現在のマウス位置
+     */
+
+    const x2 =
+        mouseX
+        - canvasRect.left;
+
+    const y2 =
+        mouseY
+        - canvasRect.top;
+
+
+    /*
+     * SVGの線に座標を設定
+     */
+
+    temporaryLine.setAttribute(
+        "x1",
+        x1
+    );
+
+    temporaryLine.setAttribute(
+        "y1",
+        y1
+    );
+
+    temporaryLine.setAttribute(
+        "x2",
+        x2
+    );
+
+    temporaryLine.setAttribute(
+        "y2",
+        y2
+    );
+
+}
+
+
+/*
+ * ==================================================
+ * 接続を作る
+ * ==================================================
+ *
+ * 「線を画面に表示する」
+ * ＋
+ * 「DBへ接続情報を保存する」
+ *
+ * この2つをまとめて行う。
+ */
+
+function createConnection(
+    node1,
+    node2
+) {
+
+
+    /*
+     * まず画面に線を作る。
+     */
+
+    createConnectionLine(
+        node1,
+        node2
+    );
+
+
+    /*
+     * 接続する2つのノードのIDを取得。
+     */
+
+    const fromId =
+        node1.dataset.id;
+
+    const toId =
+        node2.dataset.id;
+
+
+    /*
+     * Djangoへ接続情報を送る。
+     *
+     * Django側のadd_connection()が
+     * DBへ保存してくれる。
+     */
+
+    fetch("/add_connection/", {
+
+        method: "POST",
+
+        headers: {
+
+            "Content-Type":
+                "application/x-www-form-urlencoded",
+
+            "X-CSRFToken":
+                "{{ csrf_token }}"
+
+        },
+
+        body:
+            "from_id=" +
+            encodeURIComponent(fromId) +
+            "&to_id=" +
+            encodeURIComponent(toId)
+
+    });
+
+}
+
+
+
+/*
+ * ==================================================
+ * 線だけを作る
+ * ==================================================
+ *
+ * ここではDBには保存しない。
+ *
+ * 「画面上に線を表示する」
+ * ことだけを担当する。
+ */
+
+
+
+function createConnectionLine(
+    node1,
+    node2
+) {
+
+    const line =
+        document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "path"
+        );
+
+    /*
+     * 線の見た目
+     */
+
+    line.setAttribute(
+        "stroke",
+        "black"
+    );
+
+    line.setAttribute(
+    "fill",
+    "none"
+    );
+
+    line.setAttribute(
+        "stroke-width",
+        "2"
+    );
+
+    line.setAttribute(
+    "marker-end",
+    "url(#arrow)"
+    );
+
+    /*
+     * SVGへ線を追加。
+     */
+
+    svg.appendChild(line);
+
+
+    /*
+     * この線が
+     * どのノード同士をつないでいるか記録。
+     */
+
+    connections.push({
+
+        node1: node1,
+
+        node2: node2,
+
+        point1: node1.querySelector(".connection-point"),
+
+        point2: node2.querySelector(".connection-point"),
+        
+        line: line
+
+    });
+
+
+    /*
+     * 実際の位置を計算して
+     * 線を配置する。
+     */
+
+    updateLines();
+
+}
+
+
+
+/*
+ * ==================================================
+ * 線の位置を更新
+ * ==================================================
+ *
+ * ノードが動いたら、
+ * そのノードにつながっている線も
+ * 新しい位置へ移動させる。
+ */
+
+/*
+ * ==================================================
+ * 線の位置を更新
+ * ==================================================
+ *
+ * ノードが動いたり、
+ * 接続点が動いたりしたら、
+ * 線も接続点に合わせて移動する。
+ */
+
+function updateLines() {
+
+    const canvasRect =
+        canvas.getBoundingClientRect();
+
+
+    /*
+     * 現在画面にある
+     * すべての線について処理する。
+     */
+
+    connections.forEach(
+        connection => {
+
+            /*
+             * 1つ目の接続点
+             */
+
+            const point1 =
+                connection.point1;
+
+
+            /*
+             * 2つ目の接続点
+             */
+
+            const point2 =
+                connection.point2;
+
+
+            if (
+                !point1 ||
+                !point2
+            ) {
+                return;
+            }
+
+
+            /*
+             * 接続点の画面上の位置を取得
+             */
+
+            const rect1 =
+                point1.getBoundingClientRect();
+
+            const rect2 =
+                point2.getBoundingClientRect();
+
+
+            /*
+             * 接続点の中心を
+             * canvas基準の座標へ変換
+             */
+
+            const x1 =
+                rect1.left
+                + rect1.width / 2
+                - canvasRect.left;
+
+            const y1 =
+                rect1.top
+                + rect1.height / 2
+                - canvasRect.top;
+
+
+            const x2 =
+                rect2.left
+                + rect2.width / 2
+                - canvasRect.left;
+
+            const y2 =
+                rect2.top
+                + rect2.height / 2
+                - canvasRect.top;
+
+
+            /*
+             * 曲線の制御点
+             */
+
+            const cx1 =
+                x1 + (x2 - x1) / 2;
+
+            const cy1 =
+                y1;
+
+            const cx2 =
+                x1 + (x2 - x1) / 2;
+
+            const cy2 =
+                y2;
+
+
+            /*
+             * SVGの曲線を
+             * 接続点から接続点へ描く
+             */
+
+            connection.line.setAttribute(
+                "d",
+                `M ${x1} ${y1}
+                 C ${cx1} ${cy1},
+                   ${cx2} ${cy2},
+                   ${x2} ${y2}`
+            );
+
+        }
+    );
+
+}
+
+/*
+ * ==================================================
+ * 保存済みの線を復元
+ * ==================================================
+ *
+ * ページをリロードすると、
+ * JavaScript上の「connections」は消える。
+ *
+ * そこでDBに保存されている接続情報を使って
+ * もう一度画面上に線を作る。
+ */
+
+function restoreConnections() {
+
+    savedConnections.forEach(
+        connection => {
+
+
+            /*
+             * DBに保存されている
+             * 出発側ノードを探す。
+             */
+
+            const fromNode =
+                document.querySelector(
+                    `.node[data-id="${connection.from}"]`
+                );
+
+
+            /*
+             * DBに保存されている
+             * 到着側ノードを探す。
+             */
+
+            const toNode =
+                document.querySelector(
+                    `.node[data-id="${connection.to}"]`
+                );
+
+
+            /*
+             * ノードが見つからなければ
+             * この接続は復元しない。
+             */
+
+            if (
+                !fromNode ||
+                !toNode
+            ) {
+                return;
+            }
+
+
+            /*
+             * DBにはすでに保存されているので、
+             * add_connection()は呼ばない。
+             *
+             * 画面に線だけ作る。
+             */
+
+            createConnectionLine(
+                fromNode,
+                toNode
+            );
+
+        }
+    );
+
+}
+
+
+
+/*
+ * ==================================================
+ * ノード追加
+ * ==================================================
+ *
+ * 新しいノードの名前を入力して、
+ * Djangoへ送る。
+ */
+
+function addNode() {
+
+    const name =
+        prompt(
+            "ノードの名前を入力してください"
+        );
+
+
+    if (!name) {
+        return;
+    }
+
+
+    fetch("/add_node/", {
+
+        method: "POST",
+
+        headers: {
+
+            "Content-Type":
+                "application/x-www-form-urlencoded",
+
+            "X-CSRFToken":
+                "{{ csrf_token }}"
+
+        },
+
+        body:
+            "name=" +
+            encodeURIComponent(name)
+
+    })
+    .then(response => {
+
+        if (response.ok) {
+
+            /*
+             * DjangoがノードをDBへ追加したら
+             * ページを再読み込みする。
+             */
+
+            location.reload();
+
+        }
+
+    });
+
+}
+
+
+
+/*
+ * ==================================================
+ * ページを開いたとき
+ * ==================================================
+ *
+ * DBに保存されている線を
+ * 最初に画面へ復元する。
+ */
+
+restoreConnections();
+
+/*
+ * ==================================================
+ * ノードの拡大・縮小
+ * ==================================================
+ */
+
+document.querySelectorAll(".node").forEach(node => {
+
+    const handle =
+        node.querySelector(".resize-handle");
+
+
+    if (!handle) {
+        return;
+    }
+
+
+    let resizing = false;
+
+    let startX = 0;
+    let startY = 0;
+
+    let startWidth = 0;
+    let startHeight = 0;
+
+
+    /*
+     * サイズ変更を開始
+     */
+
+    handle.addEventListener(
+        "mousedown",
+        function(event) {
+
+            resizing = true;
+
+
+            startX = event.clientX;
+            startY = event.clientY;
+
+
+            startWidth =
+                node.offsetWidth;
+
+            startHeight =
+                node.offsetHeight;
+
+
+            event.preventDefault();
+            event.stopPropagation();
+
+        }
+    );
+
+
+    /*
+     * サイズ変更中
+     */
+
+    document.addEventListener(
+        "mousemove",
+        function(event) {
+
+            if (!resizing) {
+                return;
+            }
+
+
+            const width =
+                startWidth
+                + (event.clientX - startX);
+
+
+            const height =
+                startHeight
+                + (event.clientY - startY);
+
+
+            /*
+             * 小さくなりすぎないようにする
+             */
+
+            node.style.width =
+                Math.max(100, width) + "px";
+
+            node.style.height =
+                Math.max(60, height) + "px";
+
+
+            /*
+             * ノードの大きさが変わったので
+             * 接続している線も更新する
+             */
+
+            updateLines();
+
+        }
+    );
+
+
+    /*
+     * サイズ変更終了
+     */
+
+    document.addEventListener(
+        "mouseup",
+        function() {
+
+            if (!resizing) {
+                return;
+            }
+
+
+            resizing = false;
+
+        }
+    );
+
+});
+
+
+</script>
+
+
+</body>
+
+</html>
