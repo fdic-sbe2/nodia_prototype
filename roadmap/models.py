@@ -10,6 +10,11 @@ class Node(models.Model):
 
     name = models.CharField(max_length=100)
 
+    node_type = models.CharField(
+        max_length=50,
+        default="normal"
+    )
+
     x = models.FloatField(default=100)
     y = models.FloatField(default=100)
 
