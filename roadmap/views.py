@@ -24,7 +24,7 @@ def home(request):
 
     # home.htmlを表示する
     # そのとき、subjectsとnodesをHTMLに渡す
-    return render(request, "roadmap/home.html", {
+    return render(request, "roadmap/nodia_home.html", {
         "subjects": subjects,
         "nodes": nodes
     })
@@ -45,7 +45,7 @@ def node_tree(request):
 
     # node_tree.htmlを表示する
     # ノードと接続情報の両方をHTMLへ渡す
-    return render(request, "roadmap/node_tree.html", {
+    return render(request, "roadmap/canvas.html", {
         "nodes": nodes,
         "connections": connections
     })
@@ -82,7 +82,7 @@ def add_subject(request):
 def roadmap(request):
 
     # roadmap_.htmlを表示する
-    return render(request, "roadmap/roadmap_.html")
+    return render(request, "roadmap/workspace.html")
 
 
 # ========================================
