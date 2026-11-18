@@ -3,21 +3,87 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>NODIA</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NODIA ホーム</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; color: #182230; font-family: Arial, sans-serif; background: #f7f8fb; }
+        .topbar { height: 58px; display: flex; align-items: center; gap: 22px; padding: 0 20px; background: #fff; border-bottom: 1px solid #e3e7ef; }
+        .brand { color: #202a3a; font-size: 18px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+        .global-nav { display: flex; align-items: center; gap: 8px; }
+        .global-nav a { padding: 8px 12px; border-radius: 9px; color: #667085; text-decoration: none; font-size: 14px; }
+        .global-nav a.active { color: #3445c5; background: #eef0ff; font-weight: 700; }
+        .app-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); height: calc(100vh - 58px); transition: grid-template-columns .18s ease; }
+        .app-layout.collapsed { grid-template-columns: 64px minmax(0, 1fr); }
+        .sidebar { overflow: hidden; padding: 16px 12px; background: #fff; border-right: 1px solid #e3e7ef; }
+        .sidebar-heading { display: flex; align-items: center; justify-content: space-between; margin: 0 0 14px; color: #667085; font-size: 13px; white-space: nowrap; }
+        .toggle { width: 30px; height: 30px; border: 1px solid #e3e7ef; border-radius: 8px; background: #fff; cursor: pointer; color: #475467; }
+        .subject-link { display: flex; align-items: center; gap: 10px; margin: 5px 0; padding: 10px; border-radius: 9px; color: #344054; text-decoration: none; white-space: nowrap; }
+        .subject-link:hover { background: #f2f4ff; color: #3445c5; }
+        .subject-icon { display: inline-grid; width: 24px; height: 24px; flex: 0 0 24px; place-items: center; border-radius: 7px; background: #f0f2f8; color: #475467; font-size: 13px; font-weight: 700; }
+        .collapsed .sidebar-heading span, .collapsed .subject-name { display: none; }
+        .collapsed .sidebar-heading { justify-content: center; }
+        .collapsed .subject-link { justify-content: center; padding: 8px 0; }
+        .workspace { position: relative; display: grid; place-items: center; min-width: 0; overflow: auto; background-color: #fbfcff; background-image: radial-gradient(#dce1ed 0.7px, transparent 0.7px); background-size: 20px 20px; }
+        .welcome { width: min(360px, calc(100% - 32px)); padding: 22px 26px; border: 1px solid #aab5ef; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px #3445c51a; text-align: center; }
+        .welcome-mark { display: grid; width: 32px; height: 32px; margin: 0 auto 10px; place-items: center; border: 1px solid #aab5ef; border-radius: 50%; color: #4658d8; font-size: 20px; }
+        .welcome h1 { margin: 0; font-size: 18px; }
+        .welcome p { margin: 8px 0 16px; color: #667085; font-size: 13px; line-height: 1.5; }
+        .start-link { display: inline-block; padding: 9px 14px; border-radius: 9px; background: #4658d8; color: #fff; text-decoration: none; font-size: 14px; font-weight: 700; }
+        @media (max-width: 600px) {
+            .topbar { gap: 12px; padding: 0 12px; }
+            .global-nav { gap: 2px; }
+            .global-nav a { padding: 8px; font-size: 12px; }
+            .app-layout { grid-template-columns: 64px minmax(0, 1fr); }
+            .sidebar-heading span, .subject-name { display: none; }
+            .sidebar-heading { justify-content: center; }
+            .subject-link { justify-content: center; padding: 8px 0; }
+        }
+    </style>
 </head>
 
 <body>
+    <header class="topbar">
+        <a class="brand" href="{% url 'home' %}">✣ NODIA</a>
+        <nav class="global-nav" aria-label="メインナビゲーション">
+            <a class="active" href="{% url 'home' %}" aria-current="page">⌂ ホーム</a>
+            {% if subjects %}<a href="{% url 'node_tree' %}?subject={{ subjects.0.id }}">▤ ノードツリー</a>{% endif %}
+        </nav>
+    </header>
 
-    <h1>NODIA</h1>
+    <div class="app-layout" id="app-layout">
+        <aside class="sidebar" aria-label="教科">
+            <h2 class="sidebar-heading"><span>教科</span><button class="toggle" id="sidebar-toggle" type="button" aria-label="教科メニューを折りたたむ" aria-expanded="true">‹</button></h2>
+            {% for subject in subjects %}
+                <a class="subject-link" href="{% url 'node_tree' %}?subject={{ subject.id }}" title="{{ subject.name }}">
+                    <span class="subject-icon" aria-hidden="true">{{ subject.name|slice:":1" }}</span>
+                    <span class="subject-name">{{ subject.name }}</span>
+                </a>
+            {% empty %}
+                <p>教科データがありません。</p>
+            {% endfor %}
+        </aside>
 
-    <p>
-        情報と情報の関係を、自由に構造化する場所。
-    </p>
+        <main class="workspace" aria-label="ホームキャンバス">
+            <section class="welcome">
+                <span class="welcome-mark" aria-hidden="true">＋</span>
+                <h1>スタートアップノード</h1>
+                <p>左の教科を選ぶか、ノードツリーを開いて学習を始めましょう。</p>
+                {% if subjects %}<a class="start-link" href="{% url 'node_tree' %}?subject={{ subjects.0.id }}">ノードツリーを開く</a>{% endif %}
+            </section>
+        </main>
+    </div>
 
-    <button onclick="location.href='{% url 'node_tree' %}'">
-        キャンバスを開く
-    </button>
-
+    <script>
+        const layout = document.getElementById("app-layout");
+        const toggle = document.getElementById("sidebar-toggle");
+        toggle.addEventListener("click", () => {
+            const collapsed = layout.classList.toggle("collapsed");
+            toggle.textContent = collapsed ? "›" : "‹";
+            toggle.setAttribute("aria-expanded", String(!collapsed));
+            toggle.setAttribute("aria-label", collapsed ? "教科メニューを展開" : "教科メニューを折りたたむ");
+        });
+    </script>
 </body>
 
 </html>

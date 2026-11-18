@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ノードツリー</title>
 
     <style>
@@ -27,23 +28,42 @@
          * ヘッダー
          * ========================= */
 
-        .header {
-            height: 64px;
-            background: white;
-            border-bottom: 1px solid #ddd;
-
+        .topbar {
+            height: 58px;
             display: flex;
             align-items: center;
-
-            padding: 0 24px;
+            gap: 22px;
+            padding: 0 20px;
+            background: #fff;
+            border-bottom: 1px solid #e3e7ef;
         }
 
-        .back {
-            border: none;
-            background: none;
+        .brand {
+            color: #202a3a;
+            font-size: 18px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
 
-            font-size: 16px;
-            cursor: pointer;
+        .global-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .global-nav a {
+            padding: 8px 12px;
+            border-radius: 9px;
+            color: #667085;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .global-nav a.active {
+            color: #3445c5;
+            background: #eef0ff;
+            font-weight: 700;
         }
 
 
@@ -55,7 +75,7 @@
             position: relative;
 
             width: 100%;
-            height: calc(100vh - 64px);
+            height: calc(100vh - 58px);
 
             background-color: white;
 
@@ -205,6 +225,334 @@
     cursor: crosshair;
 }
 
+        body {
+            overflow: hidden;
+            color: #182230;
+        }
+
+        .workspace-layout {
+            display: grid;
+            grid-template-columns: 220px minmax(280px, 1fr) 310px;
+            height: calc(100vh - 58px);
+        }
+
+        .subject-panel,
+        .inspector {
+            min-width: 0;
+            overflow: auto;
+            padding: 20px 16px;
+            background: #f8f9fc;
+        }
+
+        .subject-panel {
+            border-right: 1px solid #e3e7ef;
+        }
+
+        .inspector {
+            border-left: 1px solid #e3e7ef;
+        }
+
+        .panel-title {
+            margin: 0 0 12px;
+            font-size: 14px;
+            color: #667085;
+        }
+
+        .subject-link,
+        .tree-link {
+            display: block;
+            width: 100%;
+            margin: 4px 0;
+            padding: 9px 10px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: inherit;
+            text-align: left;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .subject-link.active,
+        .tree-link.active {
+            background: #e9edff;
+            color: #3445c5;
+            font-weight: 700;
+        }
+
+        .tree-list {
+            margin-top: 24px;
+            border-top: 1px solid #e3e7ef;
+            padding-top: 16px;
+        }
+
+        .tree-link {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+
+        .canvas {
+            width: 100%;
+            height: 100%;
+            min-width: 0;
+            background-color: #fff;
+        }
+
+        .node {
+            z-index: 1;
+            cursor: pointer;
+        }
+
+        .canvas-empty-state {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-content: center;
+            justify-items: center;
+            gap: 8px;
+            color: #475467;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .canvas-empty-state button {
+            padding: 14px 22px;
+            border: 1px solid #aab5ef;
+            border-radius: 14px;
+            background: #f8f9ff;
+            color: #3445c5;
+            box-shadow: 0 6px 18px #3445c51c;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        .canvas-empty-state p {
+            margin: 0;
+            font-size: 13px;
+        }
+
+        .node.selected {
+            border-color: #5969e8;
+            box-shadow: 0 0 0 3px #5969e833, 0 4px 12px #00000014;
+        }
+
+        .node[data-node-type="calculator"] {
+            border-color: #4b7bec;
+        }
+
+        .node[data-node-type="geometry"] {
+            border-color: #15a37a;
+        }
+
+        .node-content {
+            pointer-events: none;
+        }
+
+        .add-node {
+            position: absolute;
+            z-index: 25;
+        }
+
+        .tool-card {
+            margin-top: 18px;
+            padding: 14px;
+            border: 1px solid #e3e7ef;
+            border-radius: 12px;
+            background: white;
+        }
+
+        .tool-card input,
+        .tool-card select,
+        .tool-card button {
+            max-width: 100%;
+            padding: 8px;
+            border: 1px solid #d0d5dd;
+            border-radius: 7px;
+            background: white;
+        }
+
+        .edit-form {
+            display: grid;
+            gap: 10px;
+        }
+
+        .edit-form label {
+            display: grid;
+            gap: 5px;
+            color: #475467;
+            font-size: 13px;
+        }
+
+        .edit-form input,
+        .edit-form select,
+        .edit-form textarea {
+            width: 100%;
+            font: inherit;
+        }
+
+        .edit-form textarea {
+            min-height: 72px;
+            resize: vertical;
+        }
+
+        .edit-messages {
+            padding: 0;
+            color: #3445c5;
+            font-size: 13px;
+            list-style: none;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .calculator-tabs,
+        .chemical-modes {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .calculator-tabs button,
+        .chemical-modes button {
+            flex: 1;
+            padding: 8px 6px;
+            color: #475467;
+            cursor: pointer;
+        }
+
+        .calculator-tabs button.active,
+        .chemical-modes button.active {
+            border-color: #5969e8;
+            background: #eef0ff;
+            color: #3445c5;
+            font-weight: 700;
+        }
+
+        .chemical-fields {
+            display: grid;
+            gap: 10px;
+        }
+
+        .chemical-fields label {
+            display: grid;
+            gap: 5px;
+            color: #475467;
+            font-size: 13px;
+        }
+
+        .chemical-fields input {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid #d0d5dd;
+            border-radius: 7px;
+            font: inherit;
+        }
+
+        .chemical-result {
+            min-height: 28px;
+            margin: 12px 0 4px;
+            color: #26367c;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .chemical-details {
+            margin: 4px 0 0;
+            color: #667085;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .calculator-display {
+            width: 100%;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .tool-result {
+            min-height: 24px;
+            margin: 10px 0 0;
+            font-weight: 700;
+        }
+
+        #geometry-preview {
+            display: block;
+            width: 100%;
+            height: 120px;
+            margin-top: 12px;
+            border-radius: 8px;
+            background: #f4f6fa;
+        }
+
+        .pin-button {
+            padding: 8px 12px;
+            border: 1px solid #d0d5dd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+        }
+
+        #pinned-nodes {
+            padding-left: 18px;
+            font-size: 13px;
+        }
+
+        .empty-state {
+            color: #667085;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 900px) {
+            .workspace-layout {
+                grid-template-columns: 170px minmax(220px, 1fr);
+                grid-template-rows: minmax(250px, 1fr) minmax(230px, 38vh);
+                height: auto;
+                min-height: calc(100vh - 58px);
+                overflow: auto;
+            }
+
+            .canvas {
+                min-height: 380px;
+            }
+
+            .inspector {
+                grid-column: 1 / -1;
+                border-top: 1px solid #e3e7ef;
+                border-left: 0;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .topbar {
+                gap: 12px;
+                padding: 0 12px;
+            }
+
+            .global-nav {
+                gap: 2px;
+            }
+
+            .global-nav a {
+                padding: 8px;
+                font-size: 12px;
+            }
+
+            .workspace-layout {
+                grid-template-columns: 125px minmax(190px, 1fr);
+            }
+
+            .subject-panel,
+            .inspector {
+                padding: 14px 10px;
+            }
+        }
+
     </style>
 </head>
 
@@ -216,23 +564,52 @@
      * ヘッダー
      * ========================= -->
 
-    <header class="header">
-
-        <button
-            class="back"
-            onclick="location.href='{% url 'roadmap' %}'"
-        >
-            ← 戻る
-        </button>
-
+    <header class="topbar">
+        <a class="brand" href="{% url 'home' %}">✣ NODIA</a>
+        <nav class="global-nav" aria-label="メインナビゲーション">
+            <a href="{% url 'home' %}">⌂ ホーム</a>
+            <a class="active" href="{% url 'node_tree' %}?subject={{ subject_key }}" aria-current="page">▤ ノードツリー</a>
+        </nav>
     </header>
 
 
-    <!-- =========================
-     * ノードを配置する空間
-     * ========================= -->
+    <main class="workspace-layout">
+        <aside class="subject-panel" aria-label="教科と学習ツリー">
+            <h2 class="panel-title">{{ subject_label }} · 学習ツリー</h2>
+            <h2 class="panel-title">教科</h2>
+            {% for item in subjects %}
+                <a class="subject-link{% if subject and item.id == subject.id %} active{% endif %}"
+                   href="{% url 'node_tree' %}?subject={{ item.id }}">{{ item.name }}</a>
+            {% endfor %}
+            {% if unassigned_available %}
+                <a class="subject-link{% if not subject %} active{% endif %}"
+                   href="{% url 'node_tree' %}?subject=unassigned">未分類</a>
+            {% endif %}
 
-    <main class="canvas" id="canvas">
+            <div class="tree-list">
+                <h2 class="panel-title">ノード一覧</h2>
+                {% for item in tree_nodes %}
+                    <a class="tree-link{% if selected_node and selected_node.id == item.node.id %} active{% endif %}"
+                       style="padding-left: {{ item.depth|add:1 }}em"
+                       href="{% url 'node_tree' %}?subject={{ subject_key }}&node={{ item.node.id }}">{{ item.node.name }}</a>
+                {% empty %}
+                    <p class="empty-state">この教科にはまだノードがありません。「＋ ノードを追加」から作成できます。</p>
+                {% endfor %}
+            </div>
+
+            <div class="tree-list">
+                <h2 class="panel-title">ピン留め</h2>
+                <ul id="pinned-nodes"><li class="empty-state">ピン留めはありません</li></ul>
+            </div>
+        </aside>
+
+        <section class="canvas" id="canvas" data-selected-node="{{ selected_node.id|default:'' }}" aria-label="ノード配置キャンバス">
+            {% if not nodes %}
+                <div class="canvas-empty-state">
+                    <button type="button" onclick="addNode()">＋ スタートアップノード</button>
+                    <p>最初のノードを作成して、学習ツリーを始めましょう</p>
+                </div>
+            {% endif %}
 
 
         <!--
@@ -281,8 +658,9 @@
 {% for node in nodes %}
 
     <div
-        class="node"
+        class="node{% if selected_node and selected_node.id == node.id %} selected{% endif %}"
         data-id="{{ node.id }}"
+        data-node-type="{{ node.node_type }}"
         style="
             left: {{ node.x }}px;
             top: {{ node.y }}px;
@@ -301,21 +679,111 @@
 
 {% endfor %}
 
+            <button class="add-node" onclick="addNode()">＋ ノードを追加</button>
+        </section>
+
+        <aside class="inspector" aria-label="選択したノードを使う">
+            {% if selected_node %}
+                <p class="panel-title">ノードを編集・利用する</p>
+                {% if messages %}
+                    <ul class="edit-messages" aria-live="polite">
+                        {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+                <h1>{{ selected_node.name }}</h1>
+                <p class="empty-state">{{ selected_node.get_node_type_display }} · {{ subject_label }}</p>
+                <button class="pin-button" id="pin-button" type="button">☆ ピン留め</button>
+                <form class="tool-card edit-form" method="post" action="{% url 'edit_node' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="id" value="{{ selected_node.id }}">
+                    <label>ノード名
+                        <input type="text" name="name" maxlength="100" value="{{ selected_node.name }}" required>
+                    </label>
+                    <label>説明・内容
+                        <textarea name="content">{{ selected_node.content }}</textarea>
+                    </label>
+                    <label>ノードの種類
+                        <select name="node_type">
+                            {% for value, label in node_types %}
+                                <option value="{{ value }}"{% if selected_node.node_type == value %} selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>親ノード
+                        <select name="parent_id">
+                            <option value="">トップ階層</option>
+                            {% for item in editable_parent_nodes %}
+                                <option value="{{ item.node.id }}"{% if selected_node.parent_id == item.node.id %} selected{% endif %}>{{ item.depth }}階層 · {{ item.node.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <button type="submit">変更を保存</button>
+                </form>
+                {% if selected_node.node_type == "calculator" %}
+                    <section class="tool-card" aria-label="計算機">
+                        <h2>計算機</h2>
+                        <div class="calculator-tabs" role="tablist" aria-label="計算の種類">
+                            <button class="active" type="button" data-calculator-tab="math" role="tab" aria-selected="true">数学</button>
+                            <button type="button" data-calculator-tab="chemistry" role="tab" aria-selected="false">化学</button>
+                        </div>
+                        <div id="math-calculator-panel" role="tabpanel">
+                            <label for="calculator-expression">式</label>
+                            <input class="calculator-display" id="calculator-expression" type="text" inputmode="decimal" placeholder="例: (12 + 3) / 5">
+                            <button id="calculate-button" type="button">計算</button>
+                            <p class="tool-result" id="calculator-result" aria-live="polite"></p>
+                            <p class="empty-state">四則演算と括弧を使えます。</p>
+                        </div>
+                        <div id="chemistry-calculator-panel" role="tabpanel" hidden>
+                            <div class="chemical-modes" role="tablist" aria-label="化学計算の種類">
+                                <button class="active" type="button" data-chemical-mode="molar-mass" role="tab" aria-selected="true">モル質量</button>
+                                <button type="button" data-chemical-mode="amount" role="tab" aria-selected="false">物質量</button>
+                                <button type="button" data-chemical-mode="concentration" role="tab" aria-selected="false">モル濃度</button>
+                            </div>
+                            <div class="chemical-fields">
+                                <label for="chemical-formula">化学式</label>
+                                <input id="chemical-formula" type="text" autocomplete="off" value="H2O" placeholder="例: H2O, Ca(OH)2">
+                                <label id="chemical-mass-field" for="chemical-mass" hidden>質量（g）</label>
+                                <input id="chemical-mass" type="number" min="0" step="any" value="18" hidden>
+                                <label id="chemical-volume-field" for="chemical-volume" hidden>溶液の体積（mL）</label>
+                                <input id="chemical-volume" type="number" min="0.001" step="any" value="250" hidden>
+                            </div>
+                            <button id="chemical-calculate-button" type="button">計算</button>
+                            <p class="chemical-result" id="chemical-result" aria-live="polite"></p>
+                            <p class="chemical-details" id="chemical-details"></p>
+                            <p class="empty-state">化学式の括弧に対応。対応元素は主要な元素です。</p>
+                        </div>
+                    </section>
+                {% elif selected_node.node_type == "geometry" %}
+                    <section class="tool-card" aria-label="図形ツール">
+                        <h2>図形ツール</h2>
+                        <label for="geometry-shape">図形</label>
+                        <select id="geometry-shape">
+                            <option value="circle">円</option>
+                            <option value="square">正方形</option>
+                            <option value="triangle">正三角形</option>
+                        </select>
+                        <label for="geometry-size">半径／一辺</label>
+                        <input id="geometry-size" type="number" min="1" max="100" value="40">
+                        <svg id="geometry-preview" viewBox="0 0 140 120" role="img" aria-label="選択した図形のプレビュー"></svg>
+                        <p class="tool-result" id="geometry-result" aria-live="polite"></p>
+                        <p class="empty-state">図形と寸法を変えて面積を確認できます。</p>
+                    </section>
+                {% else %}
+                    <div class="tool-card">
+                        <h2>学習内容</h2>
+                        {% if not selected_node.content %}
+                            <p class="empty-state">このノードにはまだ説明がありません。</p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% else %}
+                <p class="panel-title">ノードを利用する</p>
+                <p class="empty-state">左の一覧またはキャンバス上のノードを選択してください。</p>
+            {% endif %}
+        </aside>
     </main>
 
-
-    <!-- =========================
-     * ノード追加ボタン
-     * ========================= -->
-
-    <button
-        class="add-node"
-        onclick="addNode()"
-    >
-        ＋ ノードを追加
-    </button>
-
-
+{{ node_catalog|json_script:"node-catalog" }}
 <script>
 
 
@@ -1566,6 +2034,12 @@ function addNode() {
     }
 
 
+    const formData = new URLSearchParams({
+        name: name,
+        subject_id: "{{ subject_key|escapejs }}",
+        parent_id: "{{ selected_node.id|default:''|escapejs }}"
+    });
+
     fetch("/add_node/", {
 
         method: "POST",
@@ -1580,9 +2054,7 @@ function addNode() {
 
         },
 
-        body:
-            "name=" +
-            encodeURIComponent(name)
+        body: formData
 
     })
     .then(response => {
@@ -1595,13 +2067,377 @@ function addNode() {
              */
 
             location.reload();
-
+        } else {
+            alert("ノードを追加できませんでした。親ノードと教科を確認してください。");
         }
-
     });
 
 }
 
+const nodeCatalog =
+    JSON.parse(document.getElementById("node-catalog").textContent);
+
+const pinnedStorageKey = "nodia-pinned-node-ids";
+let pinnedNodeIds =
+    JSON.parse(localStorage.getItem(pinnedStorageKey) || "[]");
+
+function renderPinnedNodes() {
+    const list = document.getElementById("pinned-nodes");
+    list.replaceChildren();
+    const pinnedNodes = nodeCatalog.filter(node =>
+        pinnedNodeIds.includes(String(node.id))
+    );
+
+    if (pinnedNodes.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty-state";
+        empty.textContent = "ピン留めはありません";
+        list.appendChild(empty);
+        return;
+    }
+
+    pinnedNodes.forEach(node => {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        const subject = node.subject_id === null
+            ? "unassigned"
+            : String(node.subject_id);
+        link.href = `/node-tree/?subject=${encodeURIComponent(subject)}&node=${node.id}`;
+        link.textContent = `${node.subject_name} · ${node.name}`;
+        item.appendChild(link);
+        list.appendChild(item);
+    });
+}
+
+function updatePinButton() {
+    const button = document.getElementById("pin-button");
+    if (!button) {
+        return;
+    }
+    const isPinned = pinnedNodeIds.includes(canvas.dataset.selectedNode);
+    button.textContent = isPinned ? "★ ピン留め済み（解除）" : "☆ ピン留め";
+}
+
+const pinButton = document.getElementById("pin-button");
+if (pinButton) {
+    pinButton.addEventListener("click", () => {
+        const selectedId = canvas.dataset.selectedNode;
+        pinnedNodeIds = pinnedNodeIds.includes(selectedId)
+            ? pinnedNodeIds.filter(id => id !== selectedId)
+            : [...pinnedNodeIds, selectedId];
+        localStorage.setItem(pinnedStorageKey, JSON.stringify(pinnedNodeIds));
+        renderPinnedNodes();
+        updatePinButton();
+    });
+}
+renderPinnedNodes();
+updatePinButton();
+
+nodes.forEach(node => {
+    node.addEventListener("click", event => {
+        if (event.target.closest(".connection-point, .resize-handle")) {
+            return;
+        }
+        if (node.dataset.id !== canvas.dataset.selectedNode) {
+            const subject = new URLSearchParams(window.location.search).get("subject");
+            window.location.href =
+                `/node-tree/?subject=${encodeURIComponent(subject || "{{ subject_key|escapejs }}")}&node=${node.dataset.id}`;
+        }
+    });
+});
+
+function calculateExpression(expression) {
+    const compact = expression.replace(/\s+/g, "");
+    const tokens = compact.match(/(?:\d+(?:\.\d*)?|\.\d+)|[()+\-*/]/g) || [];
+    if (!compact || tokens.join("") !== compact) {
+        throw new Error("式を確認してください");
+    }
+
+    let position = 0;
+    function primary() {
+        const token = tokens[position];
+        if (token === "+" || token === "-") {
+            position += 1;
+            const value = primary();
+            return token === "-" ? -value : value;
+        }
+        if (token === "(") {
+            position += 1;
+            const value = expressionValue();
+            if (tokens[position] !== ")") {
+                throw new Error("括弧が対応していません");
+            }
+            position += 1;
+            return value;
+        }
+        if (token === undefined || token === ")") {
+            throw new Error("式を確認してください");
+        }
+        position += 1;
+        return Number(token);
+    }
+    function term() {
+        let value = primary();
+        while (tokens[position] === "*" || tokens[position] === "/") {
+            const operator = tokens[position++];
+            const right = primary();
+            if (operator === "/" && right === 0) {
+                throw new Error("0では割れません");
+            }
+            value = operator === "*" ? value * right : value / right;
+        }
+        return value;
+    }
+    function expressionValue() {
+        let value = term();
+        while (tokens[position] === "+" || tokens[position] === "-") {
+            const operator = tokens[position++];
+            const right = term();
+            value = operator === "+" ? value + right : value - right;
+        }
+        return value;
+    }
+
+    const result = expressionValue();
+    if (position !== tokens.length || !Number.isFinite(result)) {
+        throw new Error("式を確認してください");
+    }
+    return result;
+}
+
+const calculateButton = document.getElementById("calculate-button");
+if (calculateButton) {
+    calculateButton.addEventListener("click", () => {
+        const result = document.getElementById("calculator-result");
+        try {
+            result.textContent = `答え: ${calculateExpression(
+                document.getElementById("calculator-expression").value
+            )}`;
+        } catch (error) {
+            result.textContent = error.message;
+        }
+    });
+}
+
+const calculatorTabButtons = document.querySelectorAll("[data-calculator-tab]");
+const mathCalculatorPanel = document.getElementById("math-calculator-panel");
+const chemistryCalculatorPanel = document.getElementById("chemistry-calculator-panel");
+calculatorTabButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        const showChemistry = button.dataset.calculatorTab === "chemistry";
+        mathCalculatorPanel.hidden = showChemistry;
+        chemistryCalculatorPanel.hidden = !showChemistry;
+        calculatorTabButtons.forEach(tab => {
+            const active = tab === button;
+            tab.classList.toggle("active", active);
+            tab.setAttribute("aria-selected", String(active));
+        });
+    });
+});
+
+const chemicalAtomicWeights = {
+    H: 1.0080, He: 4.0026, Li: 6.94, Be: 9.0122, B: 10.81,
+    C: 12.011, N: 14.007, O: 15.999, F: 18.998, Ne: 20.180,
+    Na: 22.990, Mg: 24.305, Al: 26.982, Si: 28.085, P: 30.974,
+    S: 32.06, Cl: 35.45, Ar: 39.95, K: 39.098, Ca: 40.078,
+    Fe: 55.845, Cu: 63.546, Zn: 65.38, Br: 79.904, Ag: 107.87,
+    I: 126.90, Ba: 137.33, Au: 196.97, Hg: 200.59, Pb: 207.2
+};
+
+function parseChemicalFormula(rawFormula) {
+    const formula = rawFormula.replace(/\s+/g, "");
+    const tokens = formula.match(/[A-Z][a-z]?|\d+|[()]/g) || [];
+    if (!formula || tokens.join("") !== formula) {
+        throw new Error("化学式の書き方を確認してください。");
+    }
+
+    function readCount(index) {
+        if (!/^\d+$/.test(tokens[index] || "")) {
+            return { count: 1, next: index };
+        }
+        const count = Number(tokens[index]);
+        if (!Number.isSafeInteger(count) || count < 1) {
+            throw new Error("原子の数は1以上の整数で入力してください。");
+        }
+        return { count, next: index + 1 };
+    }
+
+    function readGroup(index, nested) {
+        const counts = Object.create(null);
+        let hasElement = false;
+        while (index < tokens.length) {
+            const token = tokens[index];
+            if (token === ")") {
+                if (!nested) {
+                    throw new Error("括弧の対応を確認してください。");
+                }
+                return { counts, next: index + 1, hasElement };
+            }
+            if (token === "(") {
+                const group = readGroup(index + 1, true);
+                if (!group.hasElement) {
+                    throw new Error("括弧の中に元素を入力してください。");
+                }
+                const multiplier = readCount(group.next);
+                for (const [symbol, count] of Object.entries(group.counts)) {
+                    counts[symbol] = (counts[symbol] || 0) + count * multiplier.count;
+                }
+                index = multiplier.next;
+                hasElement = true;
+                continue;
+            }
+            if (!Object.prototype.hasOwnProperty.call(chemicalAtomicWeights, token)) {
+                throw new Error(`未対応の元素記号です: ${token}`);
+            }
+            const atomCount = readCount(index + 1);
+            counts[token] = (counts[token] || 0) + atomCount.count;
+            index = atomCount.next;
+            hasElement = true;
+        }
+        if (nested) {
+            throw new Error("閉じ括弧 ) がありません。");
+        }
+        return { counts, next: index, hasElement };
+    }
+
+    const parsed = readGroup(0, false);
+    if (!parsed.hasElement || parsed.next !== tokens.length) {
+        throw new Error("化学式を確認してください。");
+    }
+    return parsed.counts;
+}
+
+const chemicalModeButtons = document.querySelectorAll("[data-chemical-mode]");
+const chemicalMassField = document.getElementById("chemical-mass-field");
+const chemicalMassInput = document.getElementById("chemical-mass");
+const chemicalVolumeField = document.getElementById("chemical-volume-field");
+const chemicalVolumeInput = document.getElementById("chemical-volume");
+let chemicalMode = "molar-mass";
+chemicalModeButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        chemicalMode = button.dataset.chemicalMode;
+        chemicalModeButtons.forEach(tab => {
+            const active = tab === button;
+            tab.classList.toggle("active", active);
+            tab.setAttribute("aria-selected", String(active));
+        });
+        chemicalMassField.hidden = chemicalMode === "molar-mass";
+        chemicalMassInput.hidden = chemicalMode === "molar-mass";
+        chemicalVolumeField.hidden = chemicalMode !== "concentration";
+        chemicalVolumeInput.hidden = chemicalMode !== "concentration";
+        updateChemicalCalculation();
+    });
+});
+
+function updateChemicalCalculation() {
+    const result = document.getElementById("chemical-result");
+    const details = document.getElementById("chemical-details");
+    try {
+        const formula = document.getElementById("chemical-formula").value;
+        const counts = parseChemicalFormula(formula);
+        const molarMass = Object.entries(counts).reduce(
+            (total, [symbol, count]) => total + chemicalAtomicWeights[symbol] * count,
+            0
+        );
+        const composition = Object.entries(counts)
+            .map(([symbol, count]) => `${symbol} × ${count}`)
+            .join("、");
+        const rounded = value => Number(value.toPrecision(6)).toString();
+
+        if (chemicalMode === "molar-mass") {
+            result.textContent = `モル質量: ${rounded(molarMass)} g/mol`;
+            details.textContent = `${formula} の原子数: ${composition}`;
+            return;
+        }
+
+        const mass = Number(chemicalMassInput.value);
+        if (!Number.isFinite(mass) || mass < 0) {
+            throw new Error("質量を0以上で入力してください。");
+        }
+        const amount = mass / molarMass;
+        if (chemicalMode === "amount") {
+            result.textContent = `物質量: ${rounded(amount)} mol`;
+            details.textContent = `n = m ÷ M = ${rounded(mass)} g ÷ ${rounded(molarMass)} g/mol`;
+            return;
+        }
+
+        const volumeMl = Number(chemicalVolumeInput.value);
+        if (!Number.isFinite(volumeMl) || volumeMl <= 0) {
+            throw new Error("体積を0より大きい値で入力してください。");
+        }
+        const concentration = amount / (volumeMl / 1000);
+        result.textContent = `モル濃度: ${rounded(concentration)} mol/L`;
+        details.textContent = `c = n ÷ V = ${rounded(amount)} mol ÷ ${rounded(volumeMl / 1000)} L`;
+    } catch (error) {
+        result.textContent = error.message;
+        details.textContent = "H2O、Ca(OH)2 のような化学式を入力できます。";
+    }
+}
+
+const chemicalCalculateButton = document.getElementById("chemical-calculate-button");
+if (chemicalCalculateButton) {
+    chemicalCalculateButton.addEventListener("click", updateChemicalCalculation);
+    document.getElementById("chemical-formula").addEventListener("input", updateChemicalCalculation);
+    chemicalMassInput.addEventListener("input", updateChemicalCalculation);
+    chemicalVolumeInput.addEventListener("input", updateChemicalCalculation);
+    updateChemicalCalculation();
+}
+
+const geometryShape = document.getElementById("geometry-shape");
+if (geometryShape) {
+    const sizeInput = document.getElementById("geometry-size");
+    const preview = document.getElementById("geometry-preview");
+    const result = document.getElementById("geometry-result");
+    const svgNamespace = "http://www.w3.org/2000/svg";
+
+    function updateGeometry() {
+        const size = Number(sizeInput.value);
+        if (!Number.isFinite(size) || size <= 0) {
+            result.textContent = "寸法は1以上で入力してください。";
+            preview.replaceChildren();
+            return;
+        }
+
+        const shape = geometryShape.value;
+        const visualSize = Math.min(size, 82);
+        const element = document.createElementNS(
+            svgNamespace,
+            shape === "circle" ? "circle" : shape === "square" ? "rect" : "polygon"
+        );
+        if (shape === "circle") {
+            element.setAttribute("cx", "70");
+            element.setAttribute("cy", "60");
+            element.setAttribute("r", String(Math.min(visualSize, 50)));
+        } else if (shape === "square") {
+            element.setAttribute("x", String(70 - visualSize / 2));
+            element.setAttribute("y", String(60 - visualSize / 2));
+            element.setAttribute("width", String(visualSize));
+            element.setAttribute("height", String(visualSize));
+        } else {
+            const half = visualSize / 2;
+            const height = visualSize * Math.sqrt(3) / 2;
+            element.setAttribute(
+                "points",
+                `70,${60 - 2 * height / 3} ${70 - half},${60 + height / 3} ${70 + half},${60 + height / 3}`
+            );
+        }
+        element.setAttribute("fill", "#a9b5ff");
+        element.setAttribute("stroke", "#4658d8");
+        element.setAttribute("stroke-width", "2");
+        preview.replaceChildren(element);
+
+        const area = shape === "circle"
+            ? Math.PI * size ** 2
+            : shape === "square"
+                ? size ** 2
+                : Math.sqrt(3) * size ** 2 / 4;
+        result.textContent = `面積: ${area.toFixed(2)}`;
+    }
+
+    geometryShape.addEventListener("change", updateGeometry);
+    sizeInput.addEventListener("input", updateGeometry);
+    updateGeometry();
+}
 
 
 /*

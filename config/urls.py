@@ -30,6 +30,7 @@ urlpatterns = [
     path("add_subject/", views.add_subject, name="add_subject"),
 
     path("add_node/", views.add_node, name="add_node"),
+    path("edit_node/", views.edit_node, name="edit_node"),
 
     path("update_node/", views.update_node, name="update_node"),
 
