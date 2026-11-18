@@ -2,14 +2,28 @@
 
 Djangoで動作する学生向け学習ツリーのプロトタイプです。5教科ごとに学習ノードを整理し、ノードの内容や機能を利用できます。
 
-## 起動方法
+## 動かし方
+
+### 1. uvのインストール
+
+[uv公式サイト](https://docs.astral.sh/uv/getting-started/installation/)を参考に、uvをインストールします。
+
+### 2. パッケージのインストールとデータベースのマイグレーション
 
 ```bash
-python manage.py migrate
-python manage.py runserver
+uv sync
+uv run python manage.py migrate --settings=config.settings
 ```
 
-ブラウザーで `http://127.0.0.1:8000/` を開き、教科を選択します。初回マイグレーションで5教科と、数学の計算機・図形ツールを含むサンプルノードが作成されます。
+### 3. サーバーの起動
+
+```bash
+uv run python manage.py runserver --settings=config.settings
+```
+
+ブラウザーで `http://127.0.0.1:8000/` を開きます。
+
+初回マイグレーションで5教科と、数学の計算機・図形ツールを含むサンプルノードが作成されます。
 
 ## 操作
 
