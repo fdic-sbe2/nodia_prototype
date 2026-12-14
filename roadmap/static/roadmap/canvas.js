@@ -2,6 +2,8 @@
     const MIN_SCALE = 0.25;
     const MAX_SCALE = 3;
     const DRAG_THRESHOLD = 4;
+    const WHEEL_PINCH_END_DELAY = 180;
+    const SVG_BOUNDS_PADDING = 200;
 
     class NodiaCanvas {
         constructor(root) {
@@ -10,12 +12,21 @@
             if (!this.world) {
                 throw new Error("Canvas world element is required.");
             }
+            this.svg = this.world.querySelector("#connections");
 
             this.scale = 1;
             this.translateX = 0;
             this.translateY = 0;
+            this.minX = 0;
+            this.minY = 0;
+            this.maxX = Math.max(root.clientWidth, this.world.offsetWidth);
+            this.maxY = Math.max(root.clientHeight, this.world.offsetHeight);
+            this.originX = 0;
+            this.originY = 0;
             this.pointers = new Map();
             this.gesture = null;
+            this.wheelPinchAnchor = null;
+            this.wheelPinchTimer = null;
             this.suppressNextClick = false;
 
             root.canvasController = this;
@@ -38,19 +49,25 @@
         }
 
         resizeWorld() {
-            let width = Math.max(this.root.clientWidth, this.world.offsetWidth);
-            let height = Math.max(this.root.clientHeight, this.world.offsetHeight);
+            const previousOriginX = this.originX;
+            const previousOriginY = this.originY;
+            this.minX = 0;
+            this.minY = 0;
+            this.maxX = Math.max(this.root.clientWidth, this.world.offsetWidth);
+            this.maxY = Math.max(this.root.clientHeight, this.world.offsetHeight);
 
             this.world.querySelectorAll("[data-canvas-item]").forEach(item => {
                 if (item.offsetParent !== this.world) {
                     return;
                 }
-                width = Math.max(width, item.offsetLeft + item.offsetWidth + 200);
-                height = Math.max(height, item.offsetTop + item.offsetHeight + 200);
+                this.minX = Math.min(this.minX, item.offsetLeft);
+                this.minY = Math.min(this.minY, item.offsetTop);
+                this.maxX = Math.max(this.maxX, item.offsetLeft + item.offsetWidth + SVG_BOUNDS_PADDING);
+                this.maxY = Math.max(this.maxY, item.offsetTop + item.offsetHeight + SVG_BOUNDS_PADDING);
             });
 
-            this.world.style.width = `${width}px`;
-            this.world.style.height = `${height}px`;
+            this.updateWorldOrigin(previousOriginX, previousOriginY);
+            this.updateWorldGeometry();
         }
 
         ensureItemBounds(item) {
@@ -58,30 +75,75 @@
                 return;
             }
 
-            const width = item.offsetLeft + item.offsetWidth + 200;
-            const height = item.offsetTop + item.offsetHeight + 200;
-            if (width > this.world.offsetWidth) {
-                this.world.style.width = `${width}px`;
+            const minX = Math.min(this.minX, item.offsetLeft);
+            const minY = Math.min(this.minY, item.offsetTop);
+            const maxX = Math.max(this.maxX, item.offsetLeft + item.offsetWidth + SVG_BOUNDS_PADDING);
+            const maxY = Math.max(this.maxY, item.offsetTop + item.offsetHeight + SVG_BOUNDS_PADDING);
+            if (
+                minX === this.minX &&
+                minY === this.minY &&
+                maxX === this.maxX &&
+                maxY === this.maxY
+            ) {
+                return;
             }
-            if (height > this.world.offsetHeight) {
-                this.world.style.height = `${height}px`;
+
+            const previousOriginX = this.originX;
+            const previousOriginY = this.originY;
+            this.minX = minX;
+            this.minY = minY;
+            this.maxX = maxX;
+            this.maxY = maxY;
+            this.updateWorldOrigin(previousOriginX, previousOriginY);
+            this.updateWorldGeometry();
+            if (this.originX !== previousOriginX || this.originY !== previousOriginY) {
+                this.applyTransform();
             }
+        }
+
+        updateWorldOrigin(previousOriginX, previousOriginY) {
+            this.originX = Math.max(0, -this.minX);
+            this.originY = Math.max(0, -this.minY);
+            this.translateX -= (this.originX - previousOriginX) * this.scale;
+            this.translateY -= (this.originY - previousOriginY) * this.scale;
+        }
+
+        updateWorldGeometry() {
+            this.world.style.width = `${Math.max(this.root.clientWidth, this.maxX + this.originX)}px`;
+            this.world.style.height = `${Math.max(this.root.clientHeight, this.maxY + this.originY)}px`;
+
+            if (!this.svg) {
+                return;
+            }
+
+            const left = this.minX - SVG_BOUNDS_PADDING;
+            const top = this.minY - SVG_BOUNDS_PADDING;
+            const width = Math.max(1, this.maxX - left + SVG_BOUNDS_PADDING);
+            const height = Math.max(1, this.maxY - top + SVG_BOUNDS_PADDING);
+            this.svg.style.left = `${left}px`;
+            this.svg.style.top = `${top}px`;
+            this.svg.style.width = `${width}px`;
+            this.svg.style.height = `${height}px`;
+            this.svg.style.overflow = "visible";
+            this.svg.setAttribute("viewBox", `${left} ${top} ${width} ${height}`);
         }
 
         screenToWorld(clientX, clientY) {
             const rect = this.root.getBoundingClientRect();
             return {
-                x: (clientX - rect.left - this.translateX) / this.scale,
-                y: (clientY - rect.top - this.translateY) / this.scale,
+                x: (clientX - rect.left - this.translateX) / this.scale - this.originX,
+                y: (clientY - rect.top - this.translateY) / this.scale - this.originY,
             };
         }
 
         applyTransform() {
+            const translateX = this.translateX + this.originX * this.scale;
+            const translateY = this.translateY + this.originY * this.scale;
             this.world.style.transform =
-                `translate3d(${this.translateX}px, ${this.translateY}px, 0) scale(${this.scale})`;
+                `translate3d(${translateX}px, ${translateY}px, 0) scale(${this.scale})`;
             this.root.style.setProperty("--canvas-scale", this.scale);
-            this.root.style.setProperty("--canvas-x", `${this.translateX}px`);
-            this.root.style.setProperty("--canvas-y", `${this.translateY}px`);
+            this.root.style.setProperty("--canvas-x", `${translateX}px`);
+            this.root.style.setProperty("--canvas-y", `${translateY}px`);
         }
 
         selectItem(item) {
@@ -171,6 +233,8 @@
                 type: "pinch",
                 distance: Math.max(distance, 1),
                 scale: this.scale,
+                centerX: midpoint.x,
+                centerY: midpoint.y,
                 worldPoint: this.screenToWorld(midpoint.x, midpoint.y),
             };
             this.root.classList.remove("is-panning");
@@ -186,18 +250,14 @@
 
             if (this.gesture?.type === "pinch" && this.pointers.size >= 2) {
                 const [first, second] = [...this.pointers.values()].slice(0, 2);
-                const midpoint = {
-                    x: (first.x + second.x) / 2,
-                    y: (first.y + second.y) / 2,
-                };
                 const distance = Math.max(
                     Math.hypot(second.x - first.x, second.y - first.y),
                     1,
                 );
                 this.setZoom(
                     this.gesture.scale * distance / this.gesture.distance,
-                    midpoint.x,
-                    midpoint.y,
+                    this.gesture.centerX,
+                    this.gesture.centerY,
                     this.gesture.worldPoint,
                 );
                 event.preventDefault();
@@ -339,7 +399,15 @@
                 return;
             }
 
-            const delta = event.deltaY || event.deltaX;
+            if (this.gesture?.type === "pinch" && this.pointers.size >= 2) {
+                event.preventDefault();
+                return;
+            }
+
+            const isTrackpadPinch = event.ctrlKey;
+            const delta = isTrackpadPinch
+                ? event.deltaY
+                : event.deltaY || event.deltaX;
             if (!delta) {
                 return;
             }
@@ -349,7 +417,27 @@
                     ? (event.deltaY ? this.root.clientHeight : this.root.clientWidth)
                     : 1;
             const zoomFactor = Math.exp(-delta * deltaUnit * 0.001);
-            this.zoomAt(this.scale * zoomFactor, event.clientX, event.clientY);
+            let clientX = event.clientX;
+            let clientY = event.clientY;
+
+            if (isTrackpadPinch) {
+                if (!this.wheelPinchAnchor) {
+                    this.wheelPinchAnchor = { x: clientX, y: clientY };
+                }
+                clearTimeout(this.wheelPinchTimer);
+                this.wheelPinchTimer = setTimeout(() => {
+                    this.wheelPinchAnchor = null;
+                    this.wheelPinchTimer = null;
+                }, WHEEL_PINCH_END_DELAY);
+                clientX = this.wheelPinchAnchor.x;
+                clientY = this.wheelPinchAnchor.y;
+            } else {
+                clearTimeout(this.wheelPinchTimer);
+                this.wheelPinchAnchor = null;
+                this.wheelPinchTimer = null;
+            }
+
+            this.zoomAt(this.scale * zoomFactor, clientX, clientY);
             event.preventDefault();
         }
 
@@ -364,8 +452,8 @@
         setZoom(requestedScale, clientX, clientY, worldPoint) {
             const rect = this.root.getBoundingClientRect();
             this.scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, requestedScale));
-            this.translateX = clientX - rect.left - worldPoint.x * this.scale;
-            this.translateY = clientY - rect.top - worldPoint.y * this.scale;
+            this.translateX = clientX - rect.left - (worldPoint.x + this.originX) * this.scale;
+            this.translateY = clientY - rect.top - (worldPoint.y + this.originY) * this.scale;
             this.applyTransform();
         }
     }
