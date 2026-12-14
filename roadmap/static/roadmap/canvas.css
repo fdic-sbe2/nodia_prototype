@@ -1,0 +1,41 @@
+[data-canvas] {
+    --canvas-scale: 1;
+    --canvas-x: 0px;
+    --canvas-y: 0px;
+    touch-action: none;
+    overscroll-behavior: contain;
+    background-image: radial-gradient(#cbd3e1 0.9px, transparent 0.9px);
+    background-repeat: repeat;
+    background-position: var(--canvas-x) var(--canvas-y);
+    background-size: calc(24px * var(--canvas-scale)) calc(24px * var(--canvas-scale));
+}
+
+[data-canvas-world] {
+    transform-origin: 0 0;
+    will-change: transform;
+}
+
+[data-canvas-item] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+[data-canvas-item].canvas-item-selected {
+    outline: 3px solid #5265df;
+    outline-offset: 3px;
+}
+
+[data-canvas-item].is-dragging {
+    cursor: grabbing !important;
+    z-index: 30 !important;
+    filter: drop-shadow(0 8px 12px rgb(33 48 90 / 22%));
+    opacity: 0.94;
+    transition: none !important;
+}
+
+[data-canvas].is-panning {
+    cursor: grabbing;
+}

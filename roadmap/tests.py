@@ -30,6 +30,16 @@ class LearningWorkspaceTests(TestCase):
 
         self.assertContains(response, "数学")
         self.assertContains(response, "国語")
+        self.assertContains(response, "学習")
+        self.assertContains(response, "data-canvas-world")
+        self.assertContains(response, "data-canvas-item")
+        self.assertContains(response, "/static/roadmap/canvas.js")
+        self.assertContains(response, "/static/roadmap/canvas.css")
+        self.assertContains(
+            response,
+            f'href="{reverse("node_tree")}?subject={self.subject.pk}"',
+        )
+        self.assertNotContains(response, "スタートアップノード")
 
     def test_subject_tree_and_selected_node_are_rendered(self):
         response = self.client.get(
@@ -40,6 +50,8 @@ class LearningWorkspaceTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "数と式")
         self.assertContains(response, "計算機")
+        self.assertContains(response, "data-canvas-world")
+        self.assertContains(response, "data-canvas-item")
         self.assertContains(response, "四則演算と括弧を使った計算ができます。")
         self.assertContains(response, 'data-node-type="calculator"')
         self.assertNotContains(response, "物語文")
